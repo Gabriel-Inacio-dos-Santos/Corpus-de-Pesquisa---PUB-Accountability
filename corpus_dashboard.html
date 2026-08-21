@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corpus de Trabalhos — Ledger de Revisão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EEEBDE;
+    --paper-deep: #E4E0CE;
+    --rule: #C9C4AC;
+    --rule-soft: #DAD6C2;
+    --ink: #232A24;
+    --ink-soft: #5C645B;
+    --ink-faint: #8B9186;
+    --panel: #FBFAF3;
+    --brass: #A2702C;
+    --brass-deep: #7D5620;
+    --forest: #3F6B4C;
+    --forest-deep: #2C4E37;
+    --ochre: #B9822E;
+    --ochre-deep: #8F6420;
+    --stamp-red: #A23E33;
+    --shadow: rgba(35,42,36,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      repeating-linear-gradient(180deg, transparent, transparent 27px, var(--rule-soft) 28px);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* ---------- HEADER ---------- */
+  header.masthead{
+    border-bottom:3px double var(--ink);
+    padding-bottom:18px;
+    margin-bottom:22px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--brass-deep);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;height:1px;background:var(--brass-deep);
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(30px,5vw,46px);
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+    line-height:1.05;
+  }
+  .subtitle{
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:640px;
+    line-height:1.5;
+    margin-bottom:18px;
+  }
+
+  .ledger-strip{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    border:1px solid var(--ink);
+    background:var(--panel);
+  }
+  .ledger-cell{
+    padding:12px 16px;
+    border-right:1px solid var(--rule);
+    position:relative;
+  }
+  .ledger-cell:last-child{border-right:none;}
+  .ledger-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:24px;
+    font-weight:600;
+    color:var(--ink);
+    line-height:1;
+  }
+  .ledger-label{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    margin-top:5px;
+  }
+  .ledger-cell.accent .ledger-num{color:var(--forest-deep);}
+  .ledger-cell.accent2 .ledger-num{color:var(--ochre-deep);}
+  .ledger-cell.accent3 .ledger-num{color:var(--brass-deep);}
+
+  /* ---------- CHARTS ---------- */
+  section.charts{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.4fr;
+    gap:16px;
+    margin:26px 0 30px;
+  }
+  @media (max-width:760px){ section.charts{grid-template-columns:1fr;} }
+  .chart-card{
+    background:var(--panel);
+    border:1px solid var(--rule);
+    padding:14px 16px 10px;
+  }
+  .chart-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+  }
+  .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .bar-label{
+    width:118px;flex-shrink:0;
+    font-size:11.5px;color:var(--ink-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .bar-track{flex:1;height:14px;background:var(--paper-deep);position:relative;}
+  .bar-fill{height:100%;background:var(--brass);}
+  .bar-fill.forest{background:var(--forest);}
+  .bar-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;color:var(--ink);
+    width:22px;text-align:right;flex-shrink:0;
+  }
+  .year-chart{display:flex;align-items:flex-end;gap:3px;height:118px;padding-top:6px;}
+  .year-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;}
+  .year-bar{width:100%;background:var(--brass);min-height:2px;}
+  .year-bar-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:8.5px;color:var(--ink-faint);
+    margin-top:4px;
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    height:34px;
+  }
+
+  /* ---------- FILTERS ---------- */
+  .filters{
+    display:flex;flex-wrap:wrap;gap:10px;
+    align-items:center;
+    margin-bottom:16px;
+    padding:12px 14px;
+    background:var(--panel);
+    border:1px solid var(--rule);
+  }
+  .filters input[type=text]{
+    flex:1;min-width:180px;
+    font-family:'IBM Plex Sans';
+    font-size:13.5px;
+    padding:8px 10px;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .filters select{
+    font-family:'IBM Plex Sans';
+    font-size:13px;
+    padding:8px 8px;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .filters label.chk{
+    display:flex;align-items:center;gap:6px;
+    font-size:12.5px;color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .filters .count{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- LIST ---------- */
+  .list{border:1px solid var(--ink);background:var(--panel);}
+  .row{
+    display:grid;
+    grid-template-columns:44px 1fr 90px 130px 96px;
+    gap:10px;
+    align-items:center;
+    padding:11px 14px;
+    border-bottom:1px solid var(--rule);
+    cursor:pointer;
+    transition:background 0.12s;
+  }
+  .row:hover{background:var(--paper-deep);}
+  .row:last-child{border-bottom:none;}
+  .row .id{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;color:var(--ink-faint);
+  }
+  .row .main .titulo{
+    font-family:'Fraunces', serif;
+    font-size:14.5px;
+    font-weight:500;
+    line-height:1.3;
+    margin-bottom:3px;
+  }
+  .row .main .autor{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .row .ano{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;color:var(--ink-soft);
+  }
+  .row .tipo{
+    font-size:10.5px;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:0.03em;
+  }
+  .stamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    padding:4px 8px;
+    border:1.5px solid currentColor;
+    border-radius:3px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    justify-self:start;
+    transform:rotate(-1.2deg);
+  }
+  .stamp.sim{color:var(--forest-deep);}
+  .stamp.talvez{color:var(--ochre-deep);}
+  .stamp .dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+  .noted-flag{
+    font-size:13px;color:var(--forest-deep);
+  }
+
+  @media (max-width:720px){
+    .row{grid-template-columns:1fr auto; grid-template-areas:"main stamp" "meta meta";}
+    .row .id{display:none;}
+    .row .main{grid-area:main;}
+    .row .ano,.row .tipo{display:none;}
+    .stamp{grid-area:stamp;}
+  }
+
+  /* ---------- DETAIL ---------- */
+  .detail{
+    grid-column:1 / -1;
+    background:var(--paper-deep);
+    border-top:1px dashed var(--rule);
+    border-bottom:1px solid var(--rule);
+    padding:18px 20px 22px;
+    display:none;
+  }
+  .detail.open{display:block;}
+  .detail .abstract{
+    font-size:13px;line-height:1.6;color:var(--ink-soft);
+    max-width:820px;
+    margin-bottom:14px;
+    padding-left:14px;
+    border-left:2px solid var(--brass);
+  }
+  .detail a.link{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;color:var(--brass-deep);
+    text-decoration:none;
+    border-bottom:1px solid var(--brass);
+    margin-bottom:14px;
+    display:inline-block;
+  }
+  .detail a.link:hover{color:var(--ink);}
+  .qa-grid{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-top:8px;}
+  @media (max-width:720px){ .qa-grid{grid-template-columns:1fr;} }
+  .qa-field label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--brass-deep);
+    margin-bottom:6px;
+  }
+  .qa-field textarea{
+    width:100%;
+    min-height:70px;
+    font-family:'IBM Plex Sans';
+    font-size:13px;
+    line-height:1.45;
+    padding:9px 10px;
+    border:1px solid var(--rule);
+    background:var(--panel);
+    color:var(--ink);
+    resize:vertical;
+  }
+  .qa-field textarea:focus{outline:2px solid var(--brass);outline-offset:-1px;}
+  .save-status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--forest-deep);
+    margin-top:10px;
+    min-height:14px;
+    opacity:0;
+    transition:opacity 0.3s;
+  }
+  .save-status.show{opacity:1;}
+
+  footer{
+    margin-top:34px;
+    padding-top:14px;
+    border-top:1px solid var(--rule);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-faint);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+  footer button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    background:none;
+    border:1px solid var(--rule);
+    color:var(--ink-soft);
+    padding:5px 10px;
+    cursor:pointer;
+  }
+  footer button:hover{border-color:var(--brass);color:var(--brass-deep);}
+
+  .empty{
+    padding:40px 20px;text-align:center;color:var(--ink-faint);
+    font-family:'IBM Plex Mono', monospace;font-size:12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Revisão de literatura · gastos públicos & visualização</div>
+    <h1>Corpus de Trabalhos</h1>
+    <div class="subtitle">77 registros levantados sobre plataformas e iniciativas de visualização de gastos públicos. Use os filtros para triar por relevância, tipo e ano — clique num item para ler o abstract e preencher a análise.</div>
+    <div class="ledger-strip" id="ledgerStrip"></div>
+  </header>
+
+  <section class="charts">
+    <div class="chart-card">
+      <div class="chart-title">Categoria</div>
+      <div id="chartCategoria"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Tipo de publicação</div>
+      <div id="chartTipo"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title"><span>Publicações por ano</span><span id="yearRangeLabel"></span></div>
+      <div id="chartAno" class="year-chart"></div>
+    </div>
+  </section>
+
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="Buscar por título ou autor…">
+    <select id="filterCategoria">
+      <option value="">Todas categorias</option>
+    </select>
+    <select id="filterTipo">
+      <option value="">Todos os tipos</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="filterUnnoted"> só sem anotação</label>
+    <span class="count" id="resultCount"></span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <footer>
+    <span id="footerNote">anotações salvas neste navegador</span>
+    <button id="exportBtn">exportar anotações (.json)</button>
+  </footer>
+
+</div>
+
+<script>
+const DATA = [{"id": 1, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "BudgetMap: Engaging Taxpayers in the Issue-Driven Classification of a Government Budget", "autor": "Kim, Nam Wook; Jung, Jonghyuk; Ko, Eun-Young; Han, Songyi; Lee, Chang Won; Kim, Juho; Kim, Jihee", "ano": 2016, "link": "https://dl.acm.org/doi/10.1145/2818048.2820004", "abstract": "Despite recent efforts in opening up government data, developing tools for taxpayers to make sense of extensive and multi-faceted budget data remains an open challenge. In this paper, we present BudgetMap, an issue-driven classification and navigation interface for the budgets of government programs. Our novel issue-driven approach can complement the traditional budget classification system used by government organizations by reflecting time-evolving public interests. BudgetMap elicits the public to tag government programs with social issues by providing two modes of tagging. User-initiated tagging allows people to voluntarily search for programs of interest and classify each program with related social issues, while system-initiated tagging guides people through possible matches of issues and programs via microtasks. BudgetMap then facilitates visual exploration of the tagged budget data. Our evaluation shows that participants' awareness and understanding of budgetary issues increased after using BudgetMap, while they collaboratively identified issue-budget links with quality comparable to expert-generated links."}, {"id": 2, "categoria": "Com certeza SIM", "tipo": "Artigo de Periódico", "titulo": "City cents: Tracking the spatial imprint of urban public expenditures", "autor": "Talen, Emily; Anselin, Luc", "ano": 2021, "link": "https://www.sciencedirect.com/science/article/pii/S026427512031310X", "abstract": "Where is public money for place-based improvement spent? A common narrative is that public expenditure prioritizes business and development interests at the expense of disadvantaged areas that have the greatest need. This paper is a quantified look at this question—an analysis of spending patterns at the neighborhood level. The spatial analysis of public expenditure at the neighborhood level is surprisingly rare, in part because the data is not conducive to locational assessment at a detailed level. We posit three explanations for the pattern of expenditure: efficiency, pro-development, or equity/need. We find that place-based public expenditure in Chicago is unrelated to efficiency or equity/need, and mostly follows a pattern of spatial selectivity in which business and economic development are prioritized, primarily in and around the central business district and higher income residential areas. Our study augments earlier findings in that funding is considered in a spatially explicit manner at a highly disaggregated level of analysis."}, {"id": 3, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "Geographic Information Systems: Should They Be Used in Public Finance Reform Development?", "autor": "Paientko, Tetiana", "ano": 2019, "link": null, "abstract": "Public finance reform is one of the most complex areas of decision-making. It requires proper implementing methodology and tools for visualizing possible results of reform in a society. The purpose of this article is to show how geographic information systems (GIS) can be used in the development of reform in the sphere of public finance. GIS could provide a wide range of analysis and better support for ideas of reforms. GIS is useful in cases of public finance reform because it makes it possible to combine statistical, demographical, and geographical analyses. Also, GIS provides necessary visualization that helps ordinary citizens to understand a proposed reform and its aftereffects. GIS can increase transparency and accountability of government, because it is quite difficult to manipulate open map data. The article provides examples of how GIS can be used to justify reforms in public finance, namely, optimizing funding for formal school education and health care. Data from Ukraine was used for the analysis. This choice is due to the presence of radical reforms in this country, citizens’ distrust of reforms, and lack of transparency of information about the activities of the public sector. GIS was used to test whether government reforms would comply with European standards of access to schooling and health care for all citizens. The results of the study show that such standards could not be achieved because the government did not take into account the low quality of infrastructure when developing reform programs. GIS is not a perfect tool and several challenges should be also considered. Firstly, the software for GIS must be revised quite often. Secondly, GIS software continues to change and improve over time and there are now several GIS applications that range from being relatively free (having limited tools) to being very expensive (for example, ArcGIS 10.). Thirdly, to follow the idea of increasing transparency, all GIS software should have no conflicts between each other. This means that data from one GIS software can be easily exported into different GIS applications."}, {"id": 4, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "Increasing Open Government Data Transparency with Spatial Dimension", "autor": "Dessì, Nicoletta; Garau, Gianfranco; Recupero, Diego Reforgiato; Pes, Barbara", "ano": 2016, "link": "https://ieeexplore.ieee.org/document/7536470", "abstract": "Going toward a more democratic society involves the release of the so-called \"Open Government Data\" (OGDs) i.e. Any data and information produced by public administrations (PAs) and made available to citizens in order to increase government transparency. Although a large amount of OGD repositories exist, accessing and analyzing OGDs is far from being user-friendly. Trying to push in this direction, this paper presents a framework to extract open government data from government portals, collect them in a repository and increase data transparency with the introduction of spatial features. A case study is presented that sets out the application of the framework on SIOPE, an Italian administrative portal that provides the receipts and payments made by Italian institutions."}, {"id": 5, "categoria": "Com certeza SIM", "tipo": "Artigo de Periódico", "titulo": "Open Government Data Initiatives and its Impacts on Citizen Empowerment: the case of “Caring For My Neighborhood”", "autor": "Craveiro, Gisele S; Machado, Jorge A S; Machado, Jutta Schmidt", "ano": null, "link": null, "abstract": "Public sector information is disclosed on the web in many countries since early 2000s. To this date, governments, civil society organizations, and private sector representatives consider Open Government Data as a building block for open government, as they see it as a key enabler of improved service delivery, transparency, and public engagement, and, as a result, of better relations between governments and citizens. Improving government accountability, transparency, responsiveness, and democratic control, promoting citizens' self-empowerment, social participation, and engagement are important OGD alleged benefits. But scientific literature also presents and discusses challenges and barriers to the effective citizen empowerment, specially among the most marginalized ones. Unequal distribution of skills, resources and time have a big impact on who is making use of OGD. The reach they can have using OGD, as data literacy and skills of individual groups of citizens, and their access to technology, should also be considered. The goal of this research is to analyze the output, outcomes and/or impacts that a network of organizations, institutions and individuals derives from OGD through a case study in the city of São Paulo focusing on a budget-transparency tool used by unskilled citizens."}, {"id": 6, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "Dudas M., Klímek J., Kučera J.,  Mynarz J., Sedmihradská L., Zbranek J. (2016): OpenBudgets.eu - Deliverable D1.5 - Final release of data definitions for public finance data,               http://openbudgets.eu/assets/deliverables/D1.5.pdf", "autor": null, "ano": null, "link": "https://ceur-ws.org/Vol-2044/paper22/paper22.html#dudas", "abstract": null}, {"id": 7, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "Ioannidis L., Klímek J., Musyaffa F., Mynarz J., Sedmihradská L., Zbranek J. (2016): Deliverable 1.9 - Linking code lists to external datasets,               http://openbudgets.eu/assets/deliverables/D1.9.pdf", "autor": null, "ano": null, "link": "https://ceur-ws.org/Vol-2044/paper22/paper22.html#ioannidis", "abstract": null}, {"id": 8, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "Klímek J., Kučera J., Mynarz J., Sedmihradská L., Zbranek J. (2015): OpenBudgets.eu - Deliverable D1.2 - Design of data structure definition for public budget data,               http://openbudgets.eu/assets/deliverables/D1.2.pdf", "autor": null, "ano": null, "link": "https://ceur-ws.org/Vol-2044/paper22/paper22.html#klimek", "abstract": null}, {"id": 9, "categoria": "Com certeza SIM", "tipo": "Seção de Livro", "titulo": "OpenBudgets.eu: A Platform for Semantically Representing and Analyzing Open Fiscal Data", "autor": "Musyaffa, Fathoni A.; Halilaj, Lavdim; Li, Yakun; Orlandi, Fabrizio; Jabeen, Hajira; Auer, Sören; Vidal, Maria-Esther", "ano": 2018, "link": "https://link.springer.com/10.1007/978-3-319-91662-0_35", "abstract": "Budget and spending data are among the most published Open Data datasets on the Web and continuously increasing in terms of volume over time. These datasets tend to be published in large tabular ﬁles – without predeﬁned standards – and require complex domain and technical expertise to be used in real-world scenarios. Therefore, the potential beneﬁts of having these datasets open and publicly available are hindered by their complexity and heterogeneity. Linked Data principles can facilitate integration, analysis and usage of these datasets. In this paper, we present OpenBudgets.eu (OBEU), a Linked Data -based platform supporting the entire open data life-cycle of budget and spending datasets: from data creation to publishing and exploration. The platform is based on a set of requirements speciﬁcally collected by experts in the budget and spending data domain. It follows a micro-services architecture that easily integrates many diﬀerent software modules and tools for analysis, visualization and transformation of data. Data is represented according to a logical model for open ﬁscal data which is translated into both RDF data and a tabular data formats. We demonstrate the validity of the implemented OBEU platform with real application scenarios and report on a user study conducted to conﬁrm its usability."}, {"id": 10, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "Participatory Budgeting: Combining Smart Cities and Open Data", "autor": "Skouloudakis, Apostolos; Christopoulou, Eleni", "ano": 2022, "link": "https://dl.acm.org/doi/10.1145/3503823.3503875", "abstract": "Modern cities aim to provide to their citizens innovative solutions and smart services in order to meet new challenges in various aspects of management and public life emerged from the urban development and population concentration in urban centers. Research on open data initiatives has proved that open data can play a key role in transforming cities to smart cities. Open access to information can improve living and mobility, promote transparency, innovation and greater empowerment of citizens by substantially reforming the public services. The aim of this paper is to present the development of a smart city application which exploits open data providing an evidence of how the use of open data can enhance citizens’ participation. We developed a web application platform, which deals with the e-participatory budget and promotes the involvement of citizens in the governance of the city, enabling them to participate in the distribution of part of its resources and forming the local budgets. Our system exploits open data published by the platform \"Di@vgeia\" in Greece. Our application is embraced from the Municipality of Agia Paraskevi, Attica, Greece and it is available in full operation to its citizens, officials and employees."}, {"id": 11, "categoria": "Com certeza SIM", "tipo": "Seção de Livro", "titulo": "Participatory E-Budgeting Using GIS-Based Spatial Decision Support System: Kozhikode Municipal Corporation", "autor": "Naseer, M. A.; Bimal, P.; Vinod Kumar, T. M.", "ano": 2015, "link": "https://doi.org/10.1007/978-981-287-287-6_10", "abstract": "The 73rd and 74th Amendment of the Indian Constitution has brought the power to prepare development plans to the grass root level – to the Grama Panchayat on the rural side and to the Municipalities on the urban side. Annual budgeting in these institutions is of utmost importance as the implementation of development schemes is possible only through a logical and balanced allocation of available funds. At the municipal level the budget provides a balanced and coordinated approach to municipal activities so that requirements and responsibilities of all sections are analyzed while preparing a budget. One important innovation, Smart City embarks on is a web-based participatory e-Budgeting which empowers citizen. E- Budgeting will use an interactive and dedicated annual Municipal budgeting web site and will also use web-based Geographic Information System (GIS). A hundred percent E-Literate Smart City with smart people would like to be part of E-Budgeting. Participatory budgeting allows local citizens in a municipal ward to identify, discuss, and prioritize public spending projects, to make decisions about how money is spent every year. Kozhikode was practicing Participatory annual planning and budgeting since the mid-1990s. This chapter explores how the existing participatory budgeting can be converted to e-budgeting befitting a Smart city. It also demonstrates how Spatial Decision Support System (SDSS) that uses Geographic Information System (GIS) can be deployed in Kozhikode using most up-to-date data for budgetary decision making to help the community to arrive at the most rational budget allocation."}, {"id": 12, "categoria": "Com certeza SIM", "tipo": "Tese", "titulo": "SpendView : a platform for democratizing access to government budget and expenditure data", "autor": "Aristarán, Manuel", "ano": 2016, "link": "http://hdl.handle.net/1721.1/106058", "abstract": "Budgeting and expenditure data is the clearest expression of a government's priorities. Despite its importance, making it available to the public imposes hard challenges that not every administration is ready to undertake. The lack of IT capabilities and constrained resources of government agencies -regardless of size or budget- make it difficult for them to respond to the demands of information from their constituencies, transparency advocates, the press and central governments. Moreover, these administrations don't usually have access to analysis tools that help them view how the resources are being used and to detect potential risks of misspending -a critical need of elected officials, who are under everyday scrutiny. Responding to these needs, I propose the design, implementation, impact and usability studies of a software platform for analysis and visualization of government budget and expenditure data."}, {"id": 13, "categoria": "Com certeza SIM", "tipo": "Artigo de Conferência", "titulo": "The Use of Open Government Data to Citizen Empowerment", "autor": "Craveiro, Gisele S.; Machado, Jorge A. S.; Machado, Jutta S.", "ano": 2016, "link": "https://dl.acm.org/doi/10.1145/2910019.2910076", "abstract": "To this date, governments, civil society organizations, and private sector representatives consider Open Government Data as a building block for open government, as they see it as a key enabler of improved service delivery, transparency, and public engagement. But scientific literature also presents and discusses challenges and barriers to the effective citizen empowerment, especially among the most marginalized ones. Unequal skills, resources and time have a big impact on who is making use of OGD. The reach they can have using OGD, as data literacy and skills of individual groups of citizens, and their access to technology, should also be considered. The goal of this research is to analyze the output, outcomes and/or impacts that a network of organizations, institutions and individuals derives from OGD through a case study in the city of São Paulo focusing on a budget-transparency tool used by unskilled citizens."}, {"id": 14, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The Impact of Financial Data Visualization Techniques on Enhancing Budget Transparency in Local Government Decision-Making", "autor": "Kang, A; Yu, K", "ano": 2024, "link": null, "abstract": null}, {"id": 15, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "A Study on Dashboards for Communicating Public Budget Data Based on the Analysis of Selected Brazilian Open Data Portals", "autor": "Mesquita, Kaline Brandão Farias", "ano": null, "link": null, "abstract": null}, {"id": 16, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "A SYSTEMATIC REVIEW OF PUBLIC BUDGETING STRATEGIES IN DEVELOPING ECONOMIES: TOOLS FOR TRANSPARENT FISCAL GOVERNANCE", "autor": "Islam, Sazzad", "ano": 2025, "link": "https://ajates-scholarly.com/index.php/ajates/article/view/30", "abstract": "This systematic review investigates the evolution, implementation, and effectiveness of public budgeting strategies in developing economies, with a particular focus on transparency, equity, and institutional accountability. Drawing on a total of 94 peer-reviewed articles and high-quality institutional studies published between 2015 and 2025, the study examines the adoption and outcomes of key budgeting reforms, including participatory budgeting, performance-based budgeting, gender-responsive budgeting, and donor-supported fiscal initiatives. Employing the PRISMA 2020 guidelines, the review followed a rigorous multi-stage process involving identification, screening, eligibility assessment, and synthesis, resulting in a thematically structured evaluation of reform models across diverse regional contexts. The findings demonstrate that while budgeting innovations such as participatory budgeting in Sub-Saharan Africa and Latin America, performance-based budgeting in Southeast Asia, and gender-responsive budgeting in South Asia have produced measurable improvements in service delivery and transparency, their effectiveness remains uneven and highly context-dependent. Key barriers to sustained reform include limited administrative capacity, fragmented inter-ministerial coordination, weak political will, and the pervasive influence of informal institutions such as clientelism and patronage networks. Furthermore, donor-driven reforms, while often effective in catalyzing change, frequently suffer from limited local ownership and post-project sustainability challenges. The review also identifies critical gaps in the existing literature, including a dearth of longitudinal impact assessments, insufficient multi-country comparative analyses, and limited empirical work on the integration of digital platforms for budget transparency and citizen engagement. The study contributes to the growing body of public financial management scholarship by offering a comparative, evidence-based synthesis that highlights both the opportunities and systemic constraints shaping fiscal governance in the Global South. Ultimately, the review underscores the need for adaptive, politically aware, and institutionally grounded approaches to public budgeting reform that align with local governance realities and long-term development goals."}, {"id": 17, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Accountability and Transparency in Public Sector Accounting: A Systematic Review", "autor": "Sari, Ratna; Muslim, Muslim", "ano": 2023, "link": null, "abstract": "This study aims to systematically review the mechanisms that promote accountability and transparency in public sector accounting, focusing on regulatory frameworks, auditing practices, digital transformation, stakeholder engagement, and ethical considerations. The study employs a systematic review design, following PRISMA guidelines to ensure a rigorous and transparent approach. The literature search spans from 2000 to 2023, including peer-reviewed journal articles, books, and official reports. Keywords such as \"accountability in public sector accounting,\" \"transparency in government financial reporting,\" and \"public sector auditing\" were used to identify relevant studies. Data was extracted and analyzed using qualitative synthesis and thematic analysis to identify patterns, themes, and gaps. The review highlights the significant role of IPSAS and GFS in enhancing financial transparency and accountability. Effective external and internal auditing practices are crucial for maintaining public trust. Digital technologies and e-government initiatives improve the accessibility and transparency of financial information, although challenges such as data security and digital literacy remain. Active stakeholder engagement and robust ethical frameworks are essential for fostering a culture of transparency and accountability. The findings underscore the need for a multifaceted approach to improving public sector financial management. Policymakers should prioritize adopting international standards, invest in digital infrastructure, and promote ethical behavior through continuous education. Future research should explore tailored support initiatives and the impact of emerging technologies on transparency and accountability."}, {"id": 18, "categoria": "Talvez Relevantes", "tipo": "Artigo de Conferência", "titulo": "Analysis of Budget Usage in Public Administrations using an Open Data Model", "autor": "Pop, Nicolae-Florin; Pop, Florin", "ano": 2025, "link": "https://ieeexplore.ieee.org/document/11181675", "abstract": "Open data transforms how citizens, developers, and organizations engage with the government. This paper explores how publicly available budget data can be used to analyze and understand how public administrations allocate and spend funds. Starting from the raw data, we put them in a more digestible format for the audience. By combining open datasets with tech tools, we uncover spending patterns, highlight inconsistencies, and provide insights into how effectively public money is used. The analysis emphasizes transparency, accountability, and citizen empowerment, showing how data-driven approaches can bridge the gap between institutions and the public. Our work demonstrates how open data can be leveraged not just for oversight but as a foundation for building more responsive and participatory governance. The research highlights the potential of open data to support accountability and informed policy decisions. Our findings demonstrate the value of open data as a tool not only for transparency but also for driving more informed and equitable public financial management."}, {"id": 19, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Assessing Data Quality Inconsistencies in Brazilian Governmental Data", "autor": "Oliveira, Gabriel; Mendes, Bárbara; Bacha, Clara; Costa, Lucas; Gomide, Larissa; Silva, Mariana; A. Brandão, Michele; Lacerda, Anisio; Pappa, Gisele", "ano": 2023, "link": null, "abstract": "In recent years, vast volumes of data are constantly being made available on the Web, and they have been increasingly used as decision support in different contexts. However, for these decisions to be more assertive and reliable, it is necessary to ensure data quality. Although there are several definitions for this area, it is a consensus that data quality is always associated with a specific context. This work aims to analyze data quality in a data warehouse with governmental information of the Brazilian state of Minas Gerais. We first present a brief comparison of eight open-source data quality tools and then choose the Great Expectations tool for analyzing such data in two real applications: public bids and public expenditure. Our analyses show that the chosen tool has relevant characteristics to generate good data quality indicators to reveal data quality issues that may directly impact the construction of final applications using such data."}, {"id": 20, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Budget transparency and financial sustainability", "autor": "Cuadrado-Ballesteros, Beatriz; Bisogno, Marco", "ano": 2022, "link": "https://doi.org/10.1108/JPBAFM-02-2022-0025", "abstract": "This study investigates the transparency of budgets by examining its relationship with financial sustainability, which is a central area of research in the public-sector context.Referring to the public value framework, a large sample of 110 countries has been investigated, implementing econometric models where the dependent variable is the Open Budget Index (OBI), published by the International Budget Partnership (IBP), and the test variables are different indicators of financial sustainability.The results that emerge from the analysis suggest that budget transparency could be positively associated with the financial sustainability of governments, beyond the traditional aims of enhancing citizens' trust and participation.This research offers important insights for policy areas, suggesting that improving budget transparency could be beneficial for public administrations because of the positive association with financial sustainability."}, {"id": 21, "categoria": "Talvez Relevantes", "tipo": "webpage", "titulo": "Budget Transparency and Legislative Budgetary Oversight - Ana-María Ríos, Francisco Bastida, Bernardino Benito, 2016", "autor": null, "ano": null, "link": "https://journals.sagepub.com/doi/abs/10.1177/0275074014565020", "abstract": null}, {"id": 22, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Parliamentary budgetary control: an international overview", "autor": "Barzoukas, Georgios; Spinelli, Giulia", "ano": null, "link": null, "abstract": null}, {"id": 23, "categoria": "Talvez Relevantes", "tipo": "Artigo de Conferência", "titulo": "Budget Transparency for Monitoring Public Policies: Limits of Technology and Context", "autor": "Przeybilovicz, Erico; Cunha, Maria Alexandra; Póvoa, Angela", "ano": 2017, "link": null, "abstract": "The purpose of this study was to develop a method to seek information for organization of civilian society to monitor public budgeting. To this end, a methodological approach based on Design Science Research through the building of artifacts was used, making theoretical and practical contributions to the field. The research question that guided the study was: how can a civil society organization monitor the achievement of public policy goals using information available on transparency websites? The objects of the study were the National Education Plan (NEP), which sets the goals for the development of education in Brazil, and the public budget of the federal government. By constructing the method, it was possible to deduce some aspects regarding the implications of transparency for the monitoring and projection of public policies. In the context in question, budget transparency was scarce on the websites. When monitoring is possible, society is interested in using budget transparency to project the enactment of a public policy rather than only monitor the past. A generalized method was proposed for monitoring public policies that enables this projection in the Brazilian context."}, {"id": 24, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Can You Find It on the Web? An Assessment of Municipal E-Government Transparency", "autor": "Bearfield, Domonic A.; Bowman, Ann O’M.", "ano": 2017, "link": "https://doi.org/10.1177/0275074015627694", "abstract": "Despite the potential of open government, earlier research has found that local governments vary significantly in their embrace of transparency. In this article, we explore the variability question through the innovative application of an alternative set of transparency indicators. We find that cities are more likely to make information about finance and budgeting and general administration accessible to the public, less likely to place information related to human resources online. We use the literature to derive a model to test five types of promising explanations for a city’s propensity for transparency. Our analysis suggests that community demand and a city’s organizational networks play an important role in fostering transparency, regardless of city size. Important differences do exist between large and small cities: Transparency in larger cities is spurred by political competition; in smaller cities, governmental resources and administrative professionalism influence transparency."}, {"id": 25, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Central Government Budget Practices and Transparency: An International Comparison", "autor": "Bastida, Francisco; Benito, Bernardino", "ano": 2007, "link": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-9299.2007.00664.x", "abstract": "From an international perspective, a relationship between public sector transparency and better economic and social outcomes is something that is increasingly acknowledged. In terms of lack of transparency in budget reports both bureaucratic model and fiscal illusion theory have been argued as explanations. To assess transparency in budget practices we analyse to what extent a sample of 41 countries are meeting OECD requirements according to its Best Practices for Budget Transparency document (OBP). We find an average OBP fulfilment of 56.4 per cent. Transparency is negatively correlated with corruption and positively correlated with economic development. Countries receiving external financial and technical support meet fewer OBP recommendations than countries not receiving it. Considering the political framework, both progressive and conservative governments reach similar transparency levels. OECD members do not significantly fulfil more OBP suggestions than non-members. In respect of 4 variables: transparency, corruption, democracy and development, four clusters of countries arise: top-performing, low transparency-developed, low transparency-developing and worst-performing."}, {"id": 26, "categoria": "Talvez Relevantes", "tipo": "Artigo de Conferência", "titulo": "Cross-administration comparative analysis of open fiscal data", "autor": "Musyaffa, Fathoni A.; Lehmann, Jens; Jabeen, Hajira", "ano": 2020, "link": "https://dl.acm.org/doi/10.1145/3428502.3428573", "abstract": "To improve governance accountability, public administrations are increasingly publishing their open data, which includes budget and spending data. Analyzing these datasets requires both domain and technical expertise. In civil communities, these technical and domain expertise are often not available. Hence, despite the increasing size of the open fiscal datasets being published, the level of analytics done on top of these datasets is still limited. There is a plethora of tools and ontologies for open fiscal data e.g., transformation, linking, multilingual integration, and classification. These existing technologies enable the development of a pipeline that could be used for comparative analysis of open fiscal data. In this paper, we demonstrate the comparative analysis over linked open fiscal data. Open fiscal data are cleaned, analyzed, transformed (i.e., semantically lifted), and have their related concept labels connected across different public administrations so budget/spending items from related concepts can be queried. Additionally, the information on linked open data (e.g., DBpedia) has been used to provide additional context for the analysis. We provide a proof-of-concept and demonstrate that such a cross-comparison is possible using the existing tools."}, {"id": 27, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Cross‐agency coordination in the shadow of hierarchy: ‘joining up’ government geospatial information systems", "autor": "Lance, K. T.; Georgiadou, Y.; Bregt, A. K.", "ano": 2009, "link": "https://doi.org/10.1080/13658810801909615", "abstract": "Government agencies striving to make geospatial information systems interoperable and cost‐effective often appear to function as a self‐regulating network shaped only by internal trust and reciprocity. However, recent public management research suggests that external steering of a network, exercised by authoritative bodies through hierarchical means, may invigorate cross‐agency coordination. The two case studies of federal geospatial coordination in Canada and the USA confirm this emerging theory of network–hierarchy dynamics. In these countries, the central budget agency (CBA) is influencing resource flows and accountabilities within a federal geospatial network of government agencies, which in turn affects how these agencies deliver ‘joined up’ services. The CBA relies upon three types of tools: the shaping of network governing structures, promotion of uptake of new management information systems, and the use of evaluation (scrutiny) to solidify accountabilities of the network. Since these tools cast a shadow of hierarchy upon the network, they may be viewed as counter to the voluntary ethos of networks. However, the case studies suggest that the CBA's actions appear to confer legitimacy to the network—resulting in a seeming contradiction—greater central control, more vigorous, distributed geospatial coordination."}, {"id": 28, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Data as performance – Showcasing cities through open data maps", "autor": "Currie, Morgan", "ano": 2020, "link": "https://doi.org/10.1177/2053951720907953", "abstract": "This article describes how the City of Los Angeles is showcasing data-driven services to the public through dynamic visualisations of open data. I frame an analysis of this aspect of datafication in local government through linguistics and cultural theory; drawing on this set of literature I theorise the use of public data as both a performative tool and a performance of data-driven city services. I then discuss examples of interactive maps on the City of Los Angeles? open data websites, produced by the Bureau of Sanitation, the Controller?s Office, and the Department of Transportation. The article concludes with some general thoughts on how open data maps are a new form of impression management; they set up a relationship in which government and citizens are in alignment, sharing an orientation towards administrative problems that begins at the same point, framed by an administration?s datasets."}, {"id": 29, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Data science empowering the public: Data-driven dashboards for transparent and accountable decision-making in smart cities", "autor": "Matheus, Ricardo; Janssen, Marijn; Maheshwari, Devender", "ano": 2020, "link": "https://linkinghub.elsevier.com/retrieve/pii/S0740624X18300303", "abstract": "Dashboards visualize a consolidated set data for a certain purpose which enables users to see what is happening and to initiate actions. Dashboards can be used by governments to support their decision-making and policy processes or to communicate and interact with the public. The objective of this paper is to understand and to support the design of dashboards for creating transparency and accountability. Two smart city cases are investigated showing that dashboards can improve transparency and accountability, however, realizing these benefits was cumbersome and encountered various risks and challenges. Challenges include insufficient data quality, lack of understanding of data, poor analysis, wrong interpretation, confusion about the outcomes, and imposing a pre-defined view. These challenges can easily result in misconceptions, wrong decision-making, creating a blurred picture resulting in less transparency and accountability, and ultimately in even less trust in the government. Principles guiding the design of dashboards are presented. Dashboards need to be complemented by mechanisms supporting citizens' engagement, data interpretation, governance and institutional arrangements."}, {"id": 30, "categoria": "Talvez Relevantes", "tipo": "Seção de Livro", "titulo": "Data-Driven Public Budgeting: Business Management Approach and Analytics Methods Algorithmization", "autor": "Zhyber, Tetiana; Pyslytsya, Anna; Zavystovska, Hanna; Tymchenko, Olena; Shchur, Roman", "ano": 2024, "link": "https://doi.org/10.1007/978-3-031-53984-8_5", "abstract": "Digital data processing tools have enabled progress toward improving solutions for complex systems, such as state budget systems. The creation of general budgeting systems, specifically in regional communities, has shown results for data-driven budgeting using a set of decision analysis methods. Increasing public awareness of digitalizing public services is achieved through participation in the evaluation of expenditure budget results using online tools. A review of scientific works on information asymmetry has shown its significant influence on the quality and consequences of budget decision-making during the budget process. Furthermore, most data analysis methods focus on the scattered problem areas of budgeting. The aim of the publication is the formation of a data-driven budgeting system based on the quality conditions of digitized data collected and the support of the interaction of all budgeting participants, including citizens. The latest data-driven budgeting technology combines transparent data for decision-making, a business approach to achieving goals, and mutual involvement of authorities, executors, and citizens in the formation of the most perfect of the adopted decisions regarding public budgets through adjusting and feedback. For decision-making based on data, MCDM methods have been separated, and simulations of their use have been carried out to predict results. The findings of the research include both favorable and hindering prerequisites of using information for public budgeting based on gathered data. Limitations and possibilities for the methods of data analysis by algorithmization have been systematized. Based on business data management methods, prospects for data-driven decisions in public budgeting have been highlighted."}, {"id": 31, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Deconstructing Government Budgets through Visual Representation Software", "autor": "García-García, Jesús; Alonso-Magdaleno, María Isabel", "ano": 2022, "link": "https://doi.org/10.1080/01900692.2021.1891549", "abstract": "Budget visualization tools facilitate the communication of complex technical information. In this paper, the main technical, individual and organizational factors that affect its implementation and use is analysed. Through a questionnaire survey data have been collected from those responsible for the adoption and maintenance of the two principal web applications in 34 Spanish regional and local governments. Findings show that these tools have some users but that their main target are not citizens but specific groups, mainly media and political groups. Its adoption is neither a budgetary nor technological problem. The impulse for adoption is mainly political, with the focus on financial and budgetary transparency but sometimes also on participatory transparency or micro-transparency. Finally, a serious risk of governance generated by the lack of clear transparency and accountability strategies in the administrations is detected, as well as an absence of operational procedures to adapt to the changing budgetary structure."}, {"id": 32, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Democracy, governmentality and transparency: participatory budgeting in action", "autor": "Brun-Martos, Maria Isabel; Lapsley, Irvine", "ano": 2017, "link": "https://doi.org/10.1080/14719037.2016.1243814", "abstract": "This paper examines initiatives in participatory budgeting (PB) in a city in the United Kingdom, a country which is a slow adopter of PB. While there are UK initiatives on PB, these are developmental. Nevertheless, this study underlines the potential of PB in an Anglo-Saxon context. The finance of local government and cities is notoriously opaque. PB has the potential to enhance both democratic accountability and effective city management through transparency. This study reveals a city which is profitably engaged with democratizing its budgetary activities and seeking to achieve greater transparency for its citizens and managers through the modernization of established practice."}, {"id": 33, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Digital Transformation in Governance: The Impact of e-governance on Public Administration and Transparency", "autor": "Sharmin, Shabnam; Chowdhury, Rakibul Hasan", "ano": 2025, "link": "https://al-kindipublisher.com/index.php/jcsts/article/view/8992", "abstract": "Digital transformation in governance has revolutionized public administration by leveraging emerging technologies such as artificial intelligence (AI), blockchain, big data, and cloud computing to improve efficiency, transparency, and service delivery. E-governance, a crucial component of this transformation, facilitates digital interactions between governments, citizens, businesses, and employees, reducing bureaucratic inefficiencies while promoting accountability. Governments worldwide are adopting e-governance models to enhance service accessibility, streamline administrative processes, and combat corruption through open data initiatives and AI-driven decision-making.This study investigates the impact of e-governance on public administration efficiency and transparency, addressing three key research questions: (1) How does e-governance improve public administration efficiency? (2) What role does e-governance play in enhancing transparency? (3) What challenges and risks are associated with the adoption of e-governance? To answer these questions, the research employs a mixed-methods approach, combining qualitative content analysis of policy documents and quantitative survey data from policymakers and public administrators. A comparative case study analysis examines successful e-governance implementations in Estonia, India, and South Korea. Findings indicate that e-governance significantly improves administrative efficiency by automating workflows, reducing costs, and facilitating citizen engagement. Moreover, digital transparency initiatives such as blockchain-based procurement systems and open data policies contribute to reducing corruption and strengthening public trust. However, challenges such as the digital divide, cybersecurity risks, and bureaucratic resistance hinder full-scale adoption. The study concludes that AI, big data, and blockchain will shape the future of digital governance, but legal and ethical frameworks must be strengthened to ensure secure, inclusive, and citizen-centric governance models. Future research should explore the long-term effects of e-governance on democratic participation and compare adoption patterns between developed and developing nations."}, {"id": 34, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Does Participatory Budgeting Alter Public Spending? Evidence From New York City", "autor": "Calabrese, Thad; Williams, Dan; Gupta, Anubhav", "ano": 2020, "link": "https://doi.org/10.1177/0095399720912548", "abstract": "Participatory budgeting is described as a direct-democracy approach to resource allocation decision making. Theories assume it changes how public resources are spent by moving decisions from elected officials to citizens. The literature does not consider how earmarking—in which legislators direct parts of public budgets directly—might affect the impact of such policy devices. New York City’s participatory budgeting process which uses earmarks is analyzed to determine spending changes. Officials involved fund more projects at lower average amounts than those not involved but do not change the areas of funding, all of which is expected in systems of budgetary earmarks controlled by legislators."}, {"id": 35, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "E-budgeting model in the architecture of financial resilience of territorial communities during the full-scale war", "autor": "Gordiienko, Larysa; Kunitsyn, Oleh", "ano": 2025, "link": "https://devma.com.ua/en/journals/tom-24-4-2025/model-elektronnogo-byudzhetuvannya-v-arkhitekturi-finansovoyi-stiykosti-teritorialnikh-gromad-pid-chas-povnomasshtabnoyi-viyni", "abstract": "The aim of the study was to develop an adaptive model of e-budgeting that would contribute to strengthening the financial resilience of territorial communities amid wartime and other crisis challenges. The research methodology was based on the mix of systems, comparative and structural-functional analysis, as well as on the best international practices, in particular, the Finnish OmaStadi system and the Ukrainian E-DEM platform. The results of the study demonstrated&nbsp;that effective implementation of e-budgeting has a positive impact on the transparency of governance processes, increases public participation and the optimal allocation of public resources. The analysis revealed key issues hindering the implementation of digital budgeting tools in Ukraine, including: low levels of digital literacy, insufficient infrastructure, weak engagement of vulnerable population groups in participatory budgeting processes and the absence of integrated mobile services. To enhance the financial resilience of territorial communities in the face of crisis and wartime challenges, a multi-level model for improving the e-budgeting system is proposed. This model encompasses directions for improving participatory budgeting practices, a system for their evaluation, expected outcomes from model implementation and its impact on key components of financial resilience.&nbsp;The proposed model for improving the implementation of electronic budgeting systems in support of the financial resilience of territorial communities has a potential to illustrate how areas for improvement influence the criteria of electronic budgeting systems, leading to qualitative outcomes. The practical significance of the study lies in the possible application of the adaptive e-budgeting model by local self-government bodies, civil society organisations, analytical centres and state institutions that monitor the financial activities of territorial communities"}, {"id": 36, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "E-Government as an Instrument of Fiscal Accountability and Responsiveness: Do the Best Practitioners Employ the Best Practices?", "autor": "Justice, Jonathan B.; Melitski, James; Smith, Daniel L.", "ano": 2006, "link": "https://doi.org/10.1177/0275074005283797", "abstract": "Fiscal transparency and citizen participation in budgeting processes are widely promoted as means toward the ends of democratic accountability and responsiveness in the allocation and use of public funds. In the past decade, academics and practitioners enthusiastic about e-government have emphasized the potential for using information technology to enhance democratic governance. Putting these two streams of public administration theory and practice together, the authors developed criteria for assessing e-budgeting efforts and applied them to a sample of Web sites operated by state and local governments. Although practitioners are ahead of academics in exploring the potential of e-government for improving fiscal accountability and responsiveness, practice lags behind the relevant basic recommendations of the Government Finance Officers Association. This finding leads to research and practice agendas aimed at enhancing the use of e-government to enhance fiscal transparency and participation."}, {"id": 37, "categoria": "Talvez Relevantes", "tipo": "Livro", "titulo": "Financial Management Information Systems and Open Budget Data: Do Governments Report on Where the Money Goes?", "autor": "Dener, Cem; Min, Saw Young", "ano": 2013, "link": "https://documents.worldbank.org/en/publication/documents-reports/documentdetail/659821468152725669/financial-management-information-systems-and-open-budget-data-do-governments-report-on-where-the-money-goes", "abstract": null}, {"id": 38, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "From Secrecy to Transparency: Can Publicly Accessible Digital Budgets Deliver Better Value?", "autor": "Olarewaju, Tolu", "ano": 2026, "link": "https://doi.org/10.1177/23949643261428217", "abstract": "This article examines how publicly monitorable, accessible and integrated real-time online budget systems, supported by enforceable penalties, can reduce corruption and enhance government value creation. Using abductive reasoning and an in-depth case study of Nigeria, the study also compares selected African information and communications technology (ICT)-enabled budget initiatives. The findings indicate that secrecy remains a central mechanism sustaining budgetary corruption, whereas citizen monitoring and digital engagement with a fully open budget spanning federal, state and local government allocations can strengthen transparency and accountability. However, the value-creating potential of such systems is constrained by limited technical capacity, weak enforcement and political resistance. Drawing on marketing exchange and principal–agent theories, the article argues that secrecy in budgetary processes undermines the implied social contract between government and citizens. It conceptualizes publicly accessible budgeting as a multi-stakeholder value-creation process and proposes digitally enabled reforms aligned with Africa’s institutional and sociocultural contexts."}, {"id": 39, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "(PDF) FUNCTIONING OF UNITED TERRITORIAL COMMUNITIES AND IDENTIFICATION OF MAIN PROBLEMS OF ORGANIZATIONAL SUPPORT OF LOCAL BUDGET MANAGEMENT", "autor": null, "ano": 2026, "link": "https://www.researchgate.net/publication/360529640_FUNCTIONING_OF_UNITED_TERRITORIAL_COMMUNITIES_AND_IDENTIFICATION_OF_MAIN_PROBLEMS_OF_ORGANIZATIONAL_SUPPORT_OF_LOCAL_BUDGET_MANAGEMENT", "abstract": "PDF | The importance of the study of the united territorial communities functioning and the identification of the main problems of organizational... | Find, read and cite all the research you need on ResearchGate"}, {"id": 40, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Geospatial Open Data Usage and Metadata Quality", "autor": "Quarati, Alfonso; De Martino, Monica; Rosim, Sergio", "ano": 2021, "link": "https://www.mdpi.com/2220-9964/10/1/30", "abstract": "The Open Government Data portals (OGD), thanks to the presence of thousands of geo-referenced datasets, containing spatial information are of extreme interest for any analysis or process relating to the territory. For this to happen, users must be enabled to access these datasets and reuse them. An element often considered as hindering the full dissemination of OGD data is the quality of their metadata. Starting from an experimental investigation conducted on over 160,000 geospatial datasets belonging to six national and international OGD portals, this work has as its first objective to provide an overview of the usage of these portals measured in terms of datasets views and downloads. Furthermore, to assess the possible influence of the quality of the metadata on the use of geospatial datasets, an assessment of the metadata for each dataset was carried out, and the correlation between these two variables was measured. The results obtained showed a significant underutilization of geospatial datasets and a generally poor quality of their metadata. In addition, a weak correlation was found between the use and quality of the metadata, not such as to assert with certainty that the latter is a determining factor of the former."}, {"id": 41, "categoria": "Talvez Relevantes", "tipo": "Seção de Livro", "titulo": "Governance, Transparency and the Collaborative Design of Open Data Collaboration Platforms: Understanding Barriers, Options, and Needs", "autor": "Hogan, Michael; Ojo, Adegboyega; Harney, Owen; Ruijer, Erna; Meijer, Albert; Andriessen, Jerry; Pardijs, Mirjam; Boscolo, Paolo; Palmisano, Elena; Satta, Matteo; Groff, Jonathan; Baker, Michael; Détienne, Françoise; Porwol, Lukasz; Scarano, Vittorio; Malandrino, Delfina", "ano": 2017, "link": "https://doi.org/10.1007/978-3-319-63743-3_12", "abstract": "Developments in open data have prompted a range of proposals and innovations in the domain of governance and public administration. Within the democratic tradition, transparency is seen as a fundamental element of democratic governance. While the use of open government data has the potential to enhance transparency and trust in government, realising any ideal of transparent democratic governance implies responding to a range of sociotechnical design challenges. In order to address these design challenges it is essential to adopt an interdisciplinary and stakeholder-engaged approach to research and innovation. In the current study, we describe a contextualist approach to the design of an open data collaboration platform in the context of an EU innovation project, focused on enhancing transparency and collaboration between citizens and public administrators through the use of open government data. We report on a collective intelligence scenario-based design process that has shaped the development of open data platform requirements and ongoing system engineering and evaluation work. Stakeholders across five pilot sites identified barriers to accessing, understanding, and using open data, and options to overcome these barriers across three broad categories: government and organisational issues; technical, data, and resource issues; and training and engagement issues. Stakeholders also expressed a broad variety of user needs across three domains: information needs; social-collaborative needs; and understandability, usability, and decision-making needs. Similarities and differences across sites are highlighted along with implications for open data platform design."}, {"id": 42, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "How Budget Transparency Affects Public Trust in Government: A Comprehensive Analysis", "autor": "Abbasov, Ramil", "ano": 2025, "link": "https://www.scirp.net/journal/paperinformation?paperid=142207", "abstract": "Budget transparency—the open disclosure of government financial information—is increasingly recognized as essential to democratic governance and legitimacy. Empirical research indicates that jurisdictions with well‐implemented transparency measures often experience notable improvements in public trust. For example, studies have shown that regions with robust fiscal disclosure can see trust levels improve by 10% to 20% over multi-year periods. Cross-national surveys further suggest that nations scoring highly on open budget initiatives tend to exhibit elevated levels of citizen engagement and satisfaction with government performance. Theoretically, greater transparency helps reduce information asymmetry between public officials and citizens, thereby enhancing accountability as posited by both the principal-agent framework and broader accountability theories. However, the positive impact of budget transparency on public trust is contingent on contextual factors such as institutional capacity, media freedom, and citizen fiscal literacy. This article synthesizes theoretical frameworks, empirical findings, and policy analyses to explore how enhanced budget transparency can foster public trust, and it provides evidence-based recommendations for strengthening democratic accountability in diverse governance settings."}, {"id": 43, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Impact of Information and Communication Technologies on Democratic Processes and Citizen Participation", "autor": "Asimakopoulos, George; Antonopoulou, Hera; Giotopoulos, Konstantinos; Halkiopoulos, Constantinos", "ano": 2025, "link": "https://www.mdpi.com/2075-4698/15/2/40", "abstract": "Background: This systematic review will address the influence of Information and Communication Technologies (ICTs) on democratic processes and citizens’ participation, which is enabled by such tools as social media, e-voting systems, e-government initiatives, and e-participation platforms. Methods: Based on an in-depth analysis of 46 peer-reviewed articles published between 1999 and 2024, this review emphasizes how ICTs have improved democratic engagement quality, efficiency, and transparency, but highlights key challenges and research gaps. Results: From this angle, ICT tools have great potential to nurture civic engagement and good governance through transparency. Challenges persist with the ethical and social implications of surveillance technologies, security concerns about digital voting systems, and the widening digital divide disproportionately affecting marginalized populations. The current regulatory framework dealing with privacy and misinformation issues is relatively weak, and there is also a lack of understanding about ICTs’ long-term effects on democratic governance. Conclusions: This review underlines the duality of the roles played by ICT as both an enabler and a challenge to democratic processes. It calls for regulatory measures to protect privacy, fight disinformation, and reduce the digital divide. Future research in this area should focus on the long-term effects of ICTs and how they can be equitably and efficiently integrated into democratic systems, with strategies aimed at maximizing benefits while minimizing risks."}, {"id": 44, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Improving Transparency and Accountability in the Budget Process: An Assessment of Recent Initiatives", "autor": "Carlitz, Ruth", "ano": 2013, "link": "https://onlinelibrary.wiley.com/doi/abs/10.1111/dpr.12019", "abstract": "In recent decades budget transparency has come to be seen as a pillar of good governance. This article reviews budget-related transparency and accountability initiatives (TAIs) to analyse their impact. While there are many examples of success in terms of budget processes around the world being opened up to greater participation and scrutiny, there is no single recipe for creating a successful initiative to enhance transparency and accountability in the budget process. A consistent set of factors does, however, appear across those TAIs defined as successful in various ways. These include building horizontal and vertical alliances between stakeholders, the production of legitimate information, legal empowerment and international support."}, {"id": 45, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Influence of the Participatory Budgeting on the Infrastructural Development of the Territories in the Russian Federation", "autor": "Tsurkan, Marina V.; Sotskova, Svetlana I.; Aksinina, Olga S.; Tkacheva, Maria A. Lyubarskaya & Oksana N.", "ano": 2016, "link": "http://www.ijese.net/makale/1057.html", "abstract": null}, {"id": 46, "categoria": "Talvez Relevantes", "tipo": "Artigo de Conferência", "titulo": "Insights in global public spending", "autor": "Vafopoulos, Michalis; Meimaris, Marios; Rodríguez, Jose María Álvarez; Xidias, Ioannis; Klonaras, Michael; Vafeiadis, Giorgos", "ano": 2013, "link": "https://dl.acm.org/doi/10.1145/2506182.2506201", "abstract": "Governments around the globe are opening up public spending data in order to promote transparency and citizen awareness. However, data openness by itself is not enough to guarantee that the data is consumed efficiently and in meaningful ways. In this work public spending data from seven governments, both local and national, with total value almost 1,5 trillion euro, are processed, cleansed and converted to Linked Open Data, following best practices. Namely, the cases of Greece, the UK, the US federal government, Australia, the city of Chicago and the states of Alaska and Massachusetts are considered. Furthermore, the resulting Linked Data are interlinked with external resources and made accessible on a public SPARQL endpoint. A web portal application with several functionalities is deployed in order to make the data mashups understandable and easily consumable."}, {"id": 47, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Is E-Government Promoting Convergence Towards More Accountable Local Governments?", "autor": "Pina, Vicente; Torres, Lourdes; Royo, Sonia", "ano": 2010, "link": "https://doi.org/10.1080/10967494.2010.524834", "abstract": "This article analyzes how extensively European Union local governments are using their websites to disseminate financial information in order to evaluate whether electronic-government (e-government) is promoting convergence towards more accountable local governments. We also posit and test various hypotheses about the influence of internal and contextual factors on Internet financial reporting (IFR) practices. Results show that the public administration style, the size of the city, and the audit of financial information by private firms are significant explanatory factors of IFR practices. Our findings also suggest that multilateral organizations are overly optimistic about the possible convergence in transparency and financial accountability through the use of common modes of IFR. That is, the introduction of information and communication technologies without the corresponding institutional reform is leading to limited success of IFR."}, {"id": 48, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Online Open Budget: The Effects of Budget Transparency on Budget Efficiency", "autor": "Jung, Hoyong", "ano": 2022, "link": "https://doi.org/10.1177/10911421221093412", "abstract": "The government budget should be operated efficiently and democratically to promote economic development and social welfare. This article investigates the claim that budget transparency can improve budget efficiency. Based on the 2017 introduction of the online open budget system in South Korea as an example, the difference-in-difference examination reveals that budget transparency reduces the size of the unused budget, an indicator of budget inefficiency. A battery of robustness tests supports this result. Moreover, improving budget efficiency has a more significant effect when budget projects are at the risk of agency problems. Our findings suggest that budget transparency through the online open budget system can enhance budget efficiency by encouraging the public's participation and alleviating the principal-agent problem."}, {"id": 49, "categoria": "Talvez Relevantes", "tipo": "Artigo de Conferência", "titulo": "Open budgets and open government: beyond disclosure in pursuit of transparency, participation and accountability", "autor": "Harrison, Teresa M.; Sayogo, Djoko Sigit", "ano": 2013, "link": "https://dl.acm.org/doi/10.1145/2479724.2479757", "abstract": "Although disclosure is at the heart of transparency, simple disclosure does not begin to address more complicated questions about the qualitative nature of transparency and whether participation and accountability processes ensue. In this paper, we inquire about the socio-political conditions that are related to [a] qualitative aspects of budget transparency, defined in terms of three types of desirable budget content and timely disclosure of budget documents, [b] two types of public participation in budget processes, and [c] qualitative aspects of four types of audit documents. We found that a country's level of democratization and its level of budget document disclosure was consistently related to the release of qualitatively better budget content, qualitatively better accountability content and the involvement of the Supreme Audit Authority with the public. However, neither of these factors, or any other, was related to the tendency to engage in general public participation processes related to the budget."}, {"id": 50, "categoria": "Talvez Relevantes", "tipo": "webpage", "titulo": "Open budgets: The political economy of transparency, participation, and accountability | Request PDF", "autor": null, "ano": null, "link": "https://www.researchgate.net/publication/290979114_Open_budgets_The_political_economy_of_transparency_participation_and_accountability", "abstract": "Request PDF | Open budgets: The political economy of transparency, participation, and accountability | Decisions about “who gets what, when, and how” are perhaps the most important that any government must make. So it should not be remarkable that... | Find, read and cite all the research you need on ResearchGate"}, {"id": 51, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Open data innovation: Visualizations and process redesign as a way to bridge the transparency-accountability gap", "autor": "Park, Sora; Gil-Garcia, J. Ramon", "ano": 2022, "link": "https://www.sciencedirect.com/science/article/pii/S0740624X17303660", "abstract": "Open government data has led to public policy innovation in pursuit of various expected benefits. One of the intended goals of open data innovation to improve transparency and accountability. However, our current understanding of open data innovation and its ability to generate transparency and accountability is limited, particularly with regard to empirical evidence. In this paper, we describe how a state agency redesigned its organizational processes around visualization tools and how such efforts helped bridge the transparency-accountability gap by enhancing the understandability and usability of open government data. We conclude that open data innovation does not stop with the adoption of an open data policy, but rather involves an ongoing cycle of improvements through which the organization responds to its various stakeholders' use of open data, thereby increasing usefulness of those datasets and, subsequently, improving overall accountability."}, {"id": 52, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Open Geospatial Software and Data: A Review of the Current State and A Perspective into the Future", "autor": "Coetzee, Serena; Ivánová, Ivana; Mitasova, Helena; Brovelli, Maria Antonia", "ano": 2020, "link": "https://www.mdpi.com/2220-9964/9/2/90", "abstract": "All over the world, organizations are increasingly considering the adoption of open source software and open data. In the geospatial domain, this is no different, and the last few decades have seen significant advances in this regard. We review the current state of open source geospatial software, focusing on the Open Source Geospatial Foundation (OSGeo) software ecosystem and its communities, as well as three kinds of open geospatial data (collaboratively contributed, authoritative and scientific). The current state confirms that openness has changed the way in which geospatial data are collected, processed, analyzed, and visualized. A perspective on future developments, informed by responses from professionals in key organizations in the global geospatial community, suggests that open source geospatial software and open geospatial data are likely to have an even more profound impact in the future."}, {"id": 53, "categoria": "Talvez Relevantes", "tipo": "Artigo de Conferência", "titulo": "Open Government Data Ecosystems: Linking Transparency for Innovation with Transparency for Participation and Accountability", "autor": "Reggi, Luigi; Dawes, Sharon", "ano": 2016, "link": null, "abstract": "The rhetoric of open government data (OGD) promises that data transparency will lead to multiple public benefits: economic and social innovation, civic participation, public-private collaboration, and public accountability. In reality much less has been accomplished in practice than advocates have hoped. OGD research to address this gap tends to fall into two streams – one that focuses on data publication and re-use for purposes of innovation, and one that views publication as a stimulus for civic participation and government accountability - with little attention to whether or how these two views interact. In this paper we use an ecosystem perspective to explore this question. Through an exploratory case study we show how two related cycles of influences can flow from open data publication. The first addresses transparency for innovation goals, the second addresses larger issues of data use for public engagement and greater government accountability. Together they help explain the potential and also the barriers to reaching both kinds of goals."}, {"id": 54, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "OpenStreetMap as the Data Source for Territorial Innovation Potential Assessment", "autor": "Čerba, Otakar", "ano": 2025, "link": "https://www.mdpi.com/2220-9964/14/3/127", "abstract": "This study explores a methodology for assessing territorial innovation potential using OpenStreetMap (OSM) data and geoinformation technologies. Traditional assessment methods often rely on aggregated statistical data, which provide a generalized view but overlook the spatial heterogeneity within regions. To address this limitation, the proposed methodology utilizes open, up-to-date OSM data to identify key infrastructure elements, such as universities, research institutions, and data centers, which drive regional innovation. The methodology includes data extraction, harmonization, and spatial analysis using tools like QGIS and kernel density estimation. Results from the PoliRuralPlus project pilot regions highlight significant differences in innovation potential between urban centers and rural areas, emphasizing the importance of detailed spatial data in policy making and regional development planning. The study concludes that OSM-based assessments provide spatially detailed targeted, flexible, and replicable insights into regional innovation potential compared to traditional methods. However, the limitations of crowdsourced data, such as variability in quality and completeness, are acknowledged. Future developments aim to integrate OSM with official statistical data and other data resources to support more efficient and fair resource allocation and strategic investments in regional innovation ecosystems."}, {"id": 55, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Participatory Mapping and Geographic Information Systems: Whose Map? Who is Empowered and Who Disempowered? Who Gains and Who Loses?", "autor": "Chambers, Robert", "ano": 2006, "link": "https://onlinelibrary.wiley.com/doi/abs/10.1002/j.1681-4835.2006.tb00163.x", "abstract": "In recent years, changes in participatory methodologies (PMs) may have been even more rapid than those in spatial technologies. Local people's abilities to make maps only became widely known and facilitated in the early 1990s. Participatory mapping has spread like a pandemic with many variants and applications not only in natural resource management but also in many other domains. With mapping as one element, there are now signs of a new pluralist eclecticism and creativity in PMs. The medium and means of mapping, whether ground, paper or GIS and the style and mode of facilitation, influence who takes part, the nature of outcomes and power relationships. Much depends on the behaviour and attitudes of facilitators and who controls the process. Many ethical issues present troubling dilemmas, and lead to overarching questions about empowerment and ownership. Questions to be asked, again and again, are: Who is empowered and who disempowered? And, who gains and who loses?"}, {"id": 56, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Performance Measurement, Accountability, and Transparency of Budgets and Financial Reports", "autor": "Melitski, James; Manoharan, Aroon", "ano": 2014, "link": "https://www.jstor.org/stable/24372026", "abstract": "In an age of global public cutbacks and talks of austerity, public managers are wary of publishing performance data online. Yet, public organizations are using information technology to measure and manage their performance now more than ever. At the same time, communities that engage citizens online and report performance information are more accountable to the public and build public trust. This paper examines the link between performance reporting and financial decision-making by analyzing award winning financial reports and budget reports identified by the Government Finance Officers Association in 2009. Drawing on the Governmental Accounting Standards Board's (GASB) criteria for performance reporting, a rubric is applied to both public budget and public financial reports. Second, a data dictionary or lexicon for performance measurement is developed and applied to the same documents to determine the extent to which the documents address performance measurement. Lastly, the relevance of performance reporting is examined in both planned and actual expenditures by comparing the budget and financial reports."}, {"id": 57, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Promote Good Governance in Public Financial: The Practice of Local Budget (APBD) Transparency Through Open Data Jakarta in Jakarta Provincial Government", "autor": "Faedlulloh, Dodi; Wiyani, Fetty", "ano": 2019, "link": "https://ojs3.stialan.ac.id/index.php/gg/article/view/41", "abstract": "This paper aimed to explain public financial governance based on good governance implementation in Jakarta Provincial Government. This paper specifically discussed towards transparancy implementation of local budget (APBD) through open data portal that publishes budget data to public. In general, financial transparency through open data has met Transparency 2.0 standards, namely the existence of encompassing, one-stop, one-click budget accountability and accessibility. But there are indeed some shortcomings that are still a concern in order to continue to maintain commitment to the principle of transparency, namely by updating data through consistent data visualization.Transparency of public finance needs to continue to be developed and improved through various innovations to maintain public trust in the government."}, {"id": 58, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Public Budget Transparency and Accountability in Preventing Corruption and Inefficiency", "autor": "Sari, Ratna; Muslim, Muslim", "ano": 2025, "link": "https://advancesinresearch.id/index.php/AMFR/article/view/467", "abstract": "Purpose: This study explores the role of public budget transparency and accountability in preventing corruption and inefficiency. It investigates how governance mechanisms and digital tools, such as e-governance and e-procurement systems, affect public trust in government institutions. Research Method: The study employs a systematic literature review, analyzing secondary data from various sources to examine the effectiveness of transparency and accountability across regions. The research focuses on regional differences between developed and developing countries and identifies critical factors such as institutional strength and citizen participation. Results and Discussion: The findings show that transparency mechanisms, particularly those supported by digital technologies, significantly reduce financial reporting errors and enhance public trust. However, transparency alone is not practical in regions with weak governance structures. Successful implementation requires strong accountability measures and active public involvement. Implications: The study suggests governments should combine digital tools with institutional reforms to ensure adequate public oversight and participation. Public administrators and policymakers must develop governance frameworks that encourage transparency and accountability. Future research should examine the influence of political, cultural, and social factors on the success of transparency initiatives."}, {"id": 59, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "PUBLIC FINANCE AND POLICY EFFECTIVENESS A REVIEW OF PARTICIPATORY BUDGETING IN LOCAL GOVERNANCE SYSTEMS", "autor": "Islam, Sazzad", "ano": 2025, "link": "https://jsdp-journal.org/index.php/jsdp/article/view/6", "abstract": "This systematic review explores the role of participatory budgeting (PB) in enhancing public finance systems and improving policy effectiveness within local governance contexts. Drawing upon the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) 2020 framework, this study synthesizes findings from 92 peer-reviewed articles and high-quality institutional reports published between 2000 and 2024. The review investigates how PB contributes to fiscal decentralization, budget transparency, equitable public expenditure, service delivery, social inclusion, and civic engagement. Through a rigorous analysis of empirical and theoretical contributions, the review highlights the multidimensional value of PB in realigning public spending with local needs and promoting democratic accountability. Key findings indicate that PB strengthens the alignment between public resource allocation and community-defined priorities, reduces corruption through participatory oversight mechanisms, and fosters institutional trust by enhancing transparency and inclusiveness. The evidence shows that PB not only empowers marginalized populations—such as women, youth, and ethnic minorities—but also encourages sustained civic learning, social cohesion, and citizen-state collaboration. However, successful implementation of PB is contingent upon several enabling conditions, including strong political commitment, sufficient administrative capacity, legal frameworks that institutionalize participatory practices, and the presence of an active and organized civil society. Comparative analysis across Latin America, Europe, Africa, Asia, and North America reveals that while PB principles are globally adaptable, their effectiveness varies depending on local political culture, institutional maturity, and infrastructural readiness. The review also underscores the potential of digital PB platforms in expanding access and participation, though challenges remain regarding inclusivity and the digital divide. Despite promising impacts, the review identifies notable research gaps, such as the absence of longitudinal impact assessments, limited integration of intersectional frameworks, and the underrepresentation of PB practices in fragile, post-conflict, or authoritarian contexts. Furthermore, most evaluations focus on output measures (e.g., number of projects funded) rather than long-term governance or developmental outcomes. By consolidating diverse strands of literature, this review underscores PB’s transformative potential as both a governance mechanism and a fiscal tool. It calls for more context-sensitive, interdisciplinary research to fully understand PB’s long-term contributions to inclusive development, democratic renewal, and sustainable public finance reform."}, {"id": 60, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Public Trust Reloaded: The Impact of Data Transparency and Digital Participation on Government Legitimacy in the Era of Open Government", "autor": "Prasodjo, Tunggul", "ano": 2026, "link": "https://goldenratio.id/index.php/grsse/article/view/1894", "abstract": "This study aims to explore how data transparency and digital participation influence public trust and government legitimacy in the contemporary era of open government. Through a qualitative literature-based approach, the research synthesizes recent theoretical and empirical findings published between 2015 and 2025, encompassing studies on transparency, e-participation, and institutional trust across diverse political and cultural contexts. Data were collected from reputable databases such as Scopus, ScienceDirect, and SpringerLink, and analyzed using qualitative content analysis to identify conceptual patterns and thematic relationships among the key constructs. The results indicate that data transparency enhances perceptions of government competence and integrity, while digital participation fosters inclusiveness and responsiveness, together generating a multidimensional form of legitimacy. However, these effects are contingent on the quality, accessibility, and sincerity of transparency practices as well as on the meaningfulness of participatory mechanisms. The study also finds that trust functions both as an outcome and as a mediating variable, moderating how citizens interpret openness and accountability. Theoretically, this research contributes to the integration of Legitimacy Theory and Trust Theory by demonstrating that legitimacy in the digital era is co-produced through communicative interaction and ethical transparency. Managerially, the findings imply that open government must evolve toward sustainable governance by institutionalizing transparency and digital participation as continuous, ethical, and inclusive processes. The study concludes that enduring legitimacy requires adaptive institutions capable of aligning openness with technological transformation, citizen expectations, and responsible data stewardship."}, {"id": 61, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Smart Supervision of Public Expenditure: A Review on Data Capture, Storage, Processing, and Interoperability with a Case Study from Colombia", "autor": "Restrepo-Carmona, Jaime A.; Zuluaga, Juan C.; Velásquez, Manuela; Zuluaga, Carolina; Villamil, Rosse M.; Morales, Olguer; Hurtado, Ángela M.; Escobar, Carlos A.; Sierra-Pérez, Julián; Vásquez, Rafael E.", "ano": 2024, "link": "https://www.mdpi.com/2078-2489/15/10/616", "abstract": "Effective fiscal control and monitoring of public management are critical for preventing and mitigating corruption, which in turn, enhances government performance and benefits citizens. Given the vast amounts of data involved in government operations, applying advanced data analysis methods is essential for strengthening fiscal oversight. This paper explores data management strategies aimed at enhancing fiscal control, beginning with a bibliometric study to underscore the relevance of this research. The study reviews existing data capture techniques that facilitate fiscal oversight, addresses the challenges of data storage in terms of its nature and the potential for contributing to this goal, and discusses data processing methods that yield actionable insights for analysis and decision-making. Additionally, the paper deals with data interoperability, emphasizing the importance of these practices in ensuring accurate and reliable analysis, especially given the diversity and volume of data within government operations. Data visualization is highlighted as a crucial component, enabling the detection of anomalies and promoting informed decision-making through clear and effective visual representations. The research concludes with a case study on the modernization of fiscal control in Colombia, focusing on the identification of user requirements for various data-related processes. This study provides valuable insights for modern audit and fiscal control entities, emphasizing that data capture, storage, processing, interoperability, and visualization are integral to the effective supervision of public expenditure. By ensuring that public funds are managed with transparency, accountability, and efficiency, the research advances the literature by addressing both the technological aspects of data management and the essential process improvements and human factors required for successful implementation."}, {"id": 62, "categoria": "Talvez Relevantes", "tipo": "Seção de Livro", "titulo": "Tell Me How My Open Data Is Re-used: Increasing Transparency Through the Open City Toolkit", "autor": "Degbelo, Auriol; Granell, Carlos; Trilles, Sergio; Bhattacharya, Devanjan; Wissing, Jonas", "ano": 2020, "link": "https://doi.org/10.1007/978-981-13-6605-5_14", "abstract": "The Open Data movement has been gaining momentum in recent years, with increasingly many public institutions making their data freely accessible. Despite much data being already open (and more to come), finding information about the actual usage of these open datasets is still a challenge. This chapter introduces two tools of the Open City Toolkit (OCT) that tackle this issue: a tool to increase transparency and interactive guidelines. Interviews with city council employees confirmed the utility of the transparency tool. Both tools can be used by city councils (for planning purposes) and by users interested to know more about the value of current open datasets (for information purposes)."}, {"id": 63, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Territorializing spatial data: Controlling land through One Map projects in Indonesia and Myanmar", "autor": "Faxon, Hilary Oliva; Goldstein, Jenny E.; Fisher, Micah R.; Hunt, Glenn", "ano": 2022, "link": "https://linkinghub.elsevier.com/retrieve/pii/S0962629822000658", "abstract": "Once confined to paper, national cartographic projects increasingly play out through spatial data infrastructures such as software programs and smartphones. Across the Global South, foreign donor-funded digital platforms emphasize transparency, accountability and data sharing while echoing colonial projects that consolidated statebased territorial knowledge. This article brings political geography scholarship on state and counter-mapping together with new work on the political ecology of data to highlight a contemporary dimension of territorialization, one in which state actors seek to consolidate and authorize national geospatial information onto digital platforms. We call attention to the role of data infrastructures in contemporary resource control, arguing that territorializing data both extends state territorialization onto digital platforms and, paradoxically, provides new avenues for non-state actors to claim land. Drawing on interviews, document review, and long-term fieldwork, we compare the origins, institutionalization and realization of Indonesia and Myanmar’s ‘One Map’ projects. Both projects aimed to create a government-managed online spatial data platform, building on national mapping and management traditions while responding to new international incentives, such as climate change mitigation in Indonesia and good democratic governance in Myanmar. While both projects encountered technical difficulties and evolved during implementation, different national histories and political trajectories resulted in the embrace and expansion of the program in Indonesia but reluctant participation and eventual crisis in Myanmar. Together, these cases show how spatial data infrastructures can both extend state control over space and offer opportunities for contesting or reimagining land and nation, even as such infrastructures remain embedded in local power relations."}, {"id": 64, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The Cost(s) of Geospatial Open Data", "autor": "Johnson, Peter A.; Sieber, Renee; Scassa, Teresa; Stephens, Monica; Robinson, Pamela", "ano": 2017, "link": "https://onlinelibrary.wiley.com/doi/abs/10.1111/tgis.12283", "abstract": "The provision of open data by governments at all levels has rapidly increased over recent years. Given that one of the dominant motivations for the provision of open data is to generate ‘value’, both economic and civic, there are valid concerns over the costs incurred in this pursuit. Typically, costs of open data are framed as internal to the data providing government. Building on the strong history of GIScience research on data provision via spatial data infrastructures, this article considers both the direct and indirect costs of open data provision, framing four main areas of indirect costs: citizen participation challenges, uneven provision across geography and user types, subsidy of private sector activities, and the creation of inroads for corporate influence on government. These areas of indirect cost lead to the development of critical questions, including constituency, purpose, enablement, protection, and priorities. These questions are posed as a guide to governments that provide open data in addressing the indirect costs of open data."}, {"id": 65, "categoria": "Talvez Relevantes", "tipo": "webpage", "titulo": "The diffusion of civic technology and open government in the United States - John G. McNutt, Jonathan B. Justice, James M. Melitski, Michael J. Ahn, Shariq R. Siddiqui, David T. Carter, Angela D. Kline, 2016", "autor": null, "ano": null, "link": "https://journals.sagepub.com/doi/10.3233/IP-160385", "abstract": null}, {"id": 66, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The Effect of the Implementation of Local Government Information Systems (SIPD) and Human Resources on Regional Financial Management Accountability", "autor": "Daud, Nurmila; Blongkod, Harun; Yusuf, Nilawaty", "ano": 2025, "link": "https://journal.institutemandalika.com/index.php/mjbms/article/view/207", "abstract": "This study aims to analyze the influence of the implementation of the Local Government Information System (SIPD) and the quality of Human Resources (HR) on the accountability of regional financial management in Regional Apparatus Organizations (OPD) in Gorontalo Province. SIPD functions as an information system that supports transparency, efficiency, and accuracy in regional financial management, while the quality of human resources plays a role in ensuring that the implementation of the system can run optimally. This study uses a quantitative approach with the Structural Equation Modeling (SEM) method to test the relationship between variables. The research sample consisted of 142 civil servants who served in the Gorontalo Province OPD and were involved in regional financial management. The results of the study show that SIPD has a positive and significant effect on the accountability of regional financial management, especially in the aspects of efficiency, transparency, and accuracy of financial data. In addition, HR also has a significant influence on accountability, where employees who have an understanding of financial regulations and the ability to operate SIPD tend to be more responsible in reporting and managing regional budgets. Simultaneously, SIPD and HR have a very strong influence on regional financial accountability, with a contribution of up to 100% in explaining the variation in financial accountability. However, there are several obstacles in the implementation of SIPD, such as lack of employee training and technical obstacles in the system. Therefore, local governments need to increase continuous training for ASN and conduct periodic evaluations of the effectiveness of SIPD to ensure better transparency and accountability in regional financial management."}, {"id": 67, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The impact of open government data on accountability and transparency", "autor": "Saxena, Stuti; Muhammad, Irfan", "ano": 2018, "link": "https://doi.org/10.1108/JEAS-05-2017-0044", "abstract": "Accountability, citizen participation and transparency are the three pillars on which open government data (OGD) is based. As such, OGD implies that the government shall provide data freely via the internet so that the same may be re-used for diverse purposes. It is hoped that by re-using government data, public value shall be co-created and government services might be improved upon with the involvement of different stakeholders. The purpose of this paper is to underline the impact of OGD on accountability and transparency in the context of Pakistan where OGD initiative is taking roots for quite some time now. In the present study, the authors seek to investigate the challenges being faced by the professionals in the private sector and nongovernment organizations (NGOs) in Pakistan. Besides, the authors also seek inputs from the respondents in the manner in which OGD initiative of Pakistan has impact on ensuring accountability and transparency.For conducting the review of the national OGD portal of Pakistan, the authors invoke documentary analysis wherein the authors investigate the features of the national OGD portal of Pakistan. Furthermore, the authors conducted structured interviews with 49 senior management representatives from private sector and NGOs in order to gauge the challenges encountered by them in tapping OGD from diverse online public sources.Respondents aver that robust statistical analysis is not feasible via the data sets being shared by the online sources. More initiatives are required on the part of the government bodies to release the data sets which have remained confined in silos. Government should institutionalize an OGD policy and promote the re-use of OGD by the professionals from diverse backgrounds. At present, only educational data are being shared by the OGD portal of Pakistan and it is important that more data sets are being released in the public domain. Furthermore, the respondents perceive that in a bid to be more accountable and transparent, the government bodies should release data sets via the online channels which are user-friendly.The present study conducted a qualitative research where the number of respondents was relatively less. Further research is required by adopting quantitative approach in order to accommodate more respondents and lend reliability to the study. Nevertheless, the study holds implications for academicians and practitioners in the sense that while it is needed that further research be conducted on the OGD initiative of Pakistan, it is imperative that policy makers get involved in institutionalizing the OGD initiative of Pakistan at national and local levels.Professionals might be better involved in creating and co-creating products and services by tapping OGD.Given that OGD initiative in Pakistan is in a nascent stage and research is wanting in exploring the nature and scope of Pakistan’s OGD, the present study seeks to contribute toward the existing OGD literature."}, {"id": 68, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The integration of multi-source heterogeneous data:  an open data case study for budgetary execution in Brazil", "autor": "Beluzo, Jose; Craveiro, Gisele", "ano": null, "link": null, "abstract": "This paper presents a proposal for data and schemes integration of public budget execution (revenues and expenses) in a Data Warehouse from the data available in portals transparency. The prototype integration proposal aims better information transparency of federal entities to better subsides researches on public policy, political science and also auditing and citizen participation in public policy, with a case study in budget execution in Brazil."}, {"id": 69, "categoria": "Talvez Relevantes", "tipo": "Seção de Livro", "titulo": "The Promise of Civic-Tech: Digital Technologies and Transparent, Accountable Governance", "autor": "Bhanye, Johannes; Shayamunda, Ruvimbo", "ano": 2024, "link": "https://doi.org/10.1007/978-3-031-75079-3_5", "abstract": "In recent years, governments worldwide have been exploring ways to enhance their interactions with citizens, improve public participation, increase transparency, and ensure accountability in delivering public services. Civic tech, encompassing various digital tools and platforms, has emerged as a transformative force in facilitating government–citizen interactions. Drawing from existing literature and case studies, this chapter provides a comprehensive analysis of the role of civic tech in fostering transparent and accountable governance. It explores the diverse applications of civic tech, ranging from e-participation platforms and open data initiatives to crowdsourcing and collaborative governance. This chapter examines the impact of these technologies on enhancing citizen engagement, promoting transparency, and strengthening accountability mechanisms. Further, the chapter highlights opportunities and challenges associated with leveraging digital technologies in government–civic interactions. It highlights the potential benefits of civic tech, such as increased citizen empowerment, improved service delivery, and better policy outcomes. Additionally, it discusses the key challenges, including issues of accessibility, data privacy, the digital divide, and the potential for technological exclusion. The chapter offers insights and recommendations for policymakers, practitioners, and researchers leveraging digital technologies to bridge the gap between government and citizens. It demonstrates the importance of fostering an inclusive and participatory digital ecosystem to realise the full potential of civic tech for transparent and accountable governance in the digital era."}, {"id": 70, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The Role of Civic Engagement and E-Government in Enhancing Accountability and Transparency in Metropolitan City Management", "autor": "Prakosos, Riyan Dwi Yulian; Suherlan", "ano": 2025, "link": "https://journal.literasisainsnusantara.com/index.php/adman/article/view/284", "abstract": "This study aims to analyze the role of civic engagement and e-government in improving accountability and transparency in metropolitan city management. The method employed is a literature review with a qualitative approach and descriptive analysis. Data were collected from Google Scholar and other credible and relevant websites, covering publications from 1989–2025. From an initial pool of 40 articles, a rigorous selection process based on relevance, methodological quality, and source credibility yielded 31 articles for further analysis. The findings indicate that civic engagement serves as a participatory mechanism that strengthens the legitimacy of public policies, while e-government functions as a digital infrastructure that expands information access, accelerates communication, and facilitates real-time public oversight. The integration of these two elements has been shown to enhance metropolitan governance accountability and transparency, supported by the Participatory Governance Theory, Technology Acceptance Model, Accountability Theory, and Transparency Theory. Case studies in Jakarta, Surabaya, Seoul, and New York confirm that successful implementation depends heavily on inclusive system design, public digital literacy, and the government’s commitment to openness. This research offers a theoretical contribution to the development of smart governance concepts and provides practical implications for urban policymakers seeking to establish governance that is responsive, open, and trustworthy."}, {"id": 71, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The Transformation of Government Accountability and Reporting", "autor": "Bora, Irfan; Duan, Huijue Kelly; Vasarhelyi, Miklos A.; Zhang, Chanyuan (Abigail); Dai, Jun", "ano": 2021, "link": "https://doi.org/10.2308/jeta-10780", "abstract": "This paper advocates for a drastic transformation of government accountability and reporting. With the availability of Big Data and the advancement of technologies, the existing government reporting schema fails to meet the public's increasing demand for accountability. We discuss the need for the government to reform its reporting schema and prescribe potential paths toward a data-driven, analytics-based, real-time, and proactive reporting paradigm. We conceptualize an app-based continuous monitoring and reporting environment that is real-time, structured, future-oriented, and that incorporates non-financial information like ESG and infrastructure. This reformed reporting paradigm highlights the expected role of government reporting: to provide accountability to the public."}, {"id": 72, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "The Use of Data Mining in Public Budgeting: A Systematic Literature Mapping", "autor": "Neves, José Cláudio Guedes Das; Carvalho, Veronica Oliveira De", "ano": 2025, "link": "https://ieeexplore.ieee.org/document/10845165", "abstract": "Planning and allocating public resources is essential because resources are always limited and must be sufficient to meet a country’s needs. Therefore, it is necessary to define how resources are distributed based on the amount collected, directly affecting society in the most diverse areas, such as education and health. Owing to advances in artificial intelligence in recent years, studies have been conducted to explore and propose intelligent solutions that enable the most diverse analyses in this critical area. Among these, data mining has emerged as a viable solution. Generally, data mining consists of three major steps: pre-processing, pattern extraction, and post-processing. Thus, to understand how data mining has been used in the most diverse subjects related to public planning and budgeting, this study presents systematic literature mapping. The aims were (i) to provide an overview of the aspects related to the data mining steps in the presented context and, (ii) to identify gaps that can be addressed and/or explored. The results are presented and discussed throughout this paper based on 30 papers selected over 10 years (from 2014 to 2023), with the potential to significantly impact future research and practice in public planning and data mining."}, {"id": 73, "categoria": "Talvez Relevantes", "tipo": "Seção de Livro", "titulo": "Toward the democratization of geospatial data: Evaluating data decisioning practices", "autor": "Fast, Victoria; Rogers, Nikki; Burns, Ryan", "ano": 2023, "link": null, "abstract": "Data democratization, and the sociotechnical systems in which data are created, used, and shared, is infinitely complex. In order to better understand the democratization of geospatial data, we take a closer look at data decisioning practices, the conditions, and decisions, which enable or restrict the creation, use, and dissemination of spatial data to support mapping, analysis, and further study. In this chapter, we categorize data decisioning practices into four fluid, non-sequential, and not entirely mutually exclusive groups: open, controlled access, closed, and blind spot. Within each category, we explore the inherent restrictions – even within the most open data – that inhibit realizing data democracy."}, {"id": 74, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Budget Transparency, Fiscal Performance, and Political Turnout: An International Approach", "autor": "Benito, Bernardino; Bastida, Francisco", "ano": 2009, "link": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1540-6210.2009.01988.x", "abstract": "This paper attempts, for the first time, to assess the relationships between budget transparency, fiscal situation, and political turnout using a comparative international approach. With this aim, the authors build a comprehensive index of budget transparency encompassing 40 budget features based on international standards for a sample of 41 countries. They find a positive relationship between national government fiscal balance and budget transparency: The more information the budget discloses, the less the politicians can use fiscal deficits to achieve opportunistic goals. The univariate analysis shows a positive relationship between political turnout and transparency. This result gives some evidence of a positive answer to the question raised by James Alt and David Dreyer Lassen: Does transparency affect political outcomes such as turnout? To some extent, that the more transparent the budget reports are, the more incentives people have to vote. With respect to three variables—transparency, government fiscal balance, and electoral turnout—three clusters of countries arise: low transparency–fiscal imbalance, low transparency–small fiscal imbalance and high transparency–fiscal surplus."}, {"id": 75, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Who owns the map? Data sovereignty and government spatial data collection, use, and dissemination", "autor": "Johnson, Peter A.; Scassa, Teresa", "ano": 2023, "link": "https://onlinelibrary.wiley.com/doi/abs/10.1111/tgis.13024", "abstract": "Maps, created through the collection, assembly, and analysis of spatial data are used to support government planning and decision-making. Traditionally, spatial data used to create maps are collected, controlled, and disseminated by government, although over time, this role has shifted. This shift has been driven by the availability of alternate sources of data collected by private sector companies, and data contributed by volunteers to open mapping platforms, such as OpenStreetMap. In theorizing this shift, we provide examples of how governments use data sovereignty as a tool to shape spatial data collection, use, and sharing. We frame four models of how governments may navigate shifting spatial data sovereignty regimes; first, with government retaining complete control over data collection; second, with government contracting a third party to provide specific data collection services, but with data ownership and dissemination responsibilities resting with government; third, with government purchasing data under terms of access set by third party data collectors, who disseminate data to several parties, and finally, with government retreating from or relinquishing data sovereignty altogether. Within this rapidly changing landscape of data providers, we propose that governments must consider how to address data sovereignty concerns to retain their ability to control data use in the public interest."}, {"id": 76, "categoria": "Talvez Relevantes", "tipo": "Pré-impressão", "titulo": "A Review of Research on Civic Technology: Definitions, Theories, History and Insights", "autor": "Zhang, Weiyu; Lim, Gionnieve; Perrault, Simon; Wang, Chuyao", "ano": 2022, "link": "http://arxiv.org/abs/2204.11461", "abstract": "There have been initiatives that take advantage of information and communication technologies to serve civic purposes, referred to as civic technologies (Civic Tech). In this paper, we present a review of 224 papers from the ACM Digital Library focusing on Computer Supported Cooperative Work and Human-Computer Interaction, the key fields supporting the building of Civic Tech. Through this review, we discuss the concepts, theories and history of civic tech research and provide insights on the technological tools, social processes and participation mechanisms involved. Our work seeks to direct future civic tech efforts to the phase of by the citizens."}, {"id": 77, "categoria": "Talvez Relevantes", "tipo": "Artigo de Periódico", "titulo": "Governo Aberto na Cidade de São Paulo: Uma Análise de Políticas Públicas Abertas", "autor": "Oliveira, Daniel José Silva; Ckagnazaroff, Ivan Beck", "ano": 2023, "link": "http://www.scielo.br/scielo.php?script=sci_arttext&pid=S1415-65552023000201101&tlng=pt", "abstract": "Objective: to identify how and when the open government principles, specifically transparency, participation, and collaboration, are being incorporated into the public policy cycle phases in local governments. Theoretical framework: theories related to public policy analysis and open government. Method: a single case study with an incorporated focus on the open government initiative of the São Paulo City Hall, where three distinct public policies were analyzed from a theoretical-analytical framework built by integrating the approach of the public policy cycle with the three open government principles. Results: the study showed that in none of the analyzed policies there was the full incorporation of these principles in the five phases of the policy cycle and that little progress was made regarding the requirements for them to be considered open policies. Conclusions: the study contributes to narrowing the theoreticalmethodological gap concerning the effectiveness of open government initiatives. The method offers conditions to be applied in different realities and can be used in future research to better understand how open government principles are being incorporated into public policies of governments that have signed open government commitments."}];
+
+let notesCache = {};
+
+function escapeHtml(s){
+  if(!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function loadAllNotes(){
+  try{
+    const res = await window.storage.list('notes:', true);
+    if(res && res.keys){
+      for(const k of res.keys){
+        try{
+          const item = await window.storage.get(k, true);
+          if(item) notesCache[k] = JSON.parse(item.value);
+        }catch(e){}
+      }
+    }
+  }catch(e){ console.error('load notes failed', e); }
+}
+
+function noteKey(id){ return 'notes:' + id; }
+
+function hasNote(id){
+  const n = notesCache[noteKey(id)];
+  if(!n) return false;
+  return !!(n.q1 || n.q2 || n.q3 || n.q4);
+}
+
+function renderLedgerStrip(){
+  const total = DATA.length;
+  const sim = DATA.filter(d=>d.categoria==='Com certeza SIM').length;
+  const talvez = DATA.filter(d=>d.categoria==='Talvez Relevantes').length;
+  const anos = DATA.map(d=>d.ano).filter(Boolean);
+  const anoRange = anos.length ? (Math.min(...anos)+'–'+Math.max(...anos)) : '—';
+  const noted = DATA.filter(d=>hasNote(d.id)).length;
+
+  const cells = [
+    {num:total, label:'Registros no corpus', cls:''},
+    {num:sim, label:'Com certeza SIM', cls:'accent'},
+    {num:talvez, label:'Talvez relevantes', cls:'accent2'},
+    {num:anoRange, label:'Intervalo de anos', cls:''},
+    {num:noted+' / '+total, label:'Já anotados', cls:'accent3'},
+  ];
+  document.getElementById('ledgerStrip').innerHTML = cells.map(c=>
+    `<div class="ledger-cell ${c.cls}"><div class="ledger-num">${c.num}</div><div class="ledger-label">${c.label}</div></div>`
+  ).join('');
+}
+
+function renderChartCategoria(){
+  const counts = {};
+  DATA.forEach(d=>{ counts[d.categoria] = (counts[d.categoria]||0)+1; });
+  const max = Math.max(...Object.values(counts));
+  const el = document.getElementById('chartCategoria');
+  el.innerHTML = Object.entries(counts).map(([k,v])=>`
+    <div class="bar-row">
+      <div class="bar-label">${escapeHtml(k)}</div>
+      <div class="bar-track"><div class="bar-fill forest" style="width:${(v/max*100)}%"></div></div>
+      <div class="bar-count">${v}</div>
+    </div>`).join('');
+}
+
+function renderChartTipo(){
+  const counts = {};
+  DATA.forEach(d=>{ counts[d.tipo] = (counts[d.tipo]||0)+1; });
+  const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = Math.max(...entries.map(e=>e[1]));
+  const el = document.getElementById('chartTipo');
+  el.innerHTML = entries.map(([k,v])=>`
+    <div class="bar-row">
+      <div class="bar-label">${escapeHtml(k)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100)}%"></div></div>
+      <div class="bar-count">${v}</div>
+    </div>`).join('');
+}
+
+function renderChartAno(){
+  const anos = DATA.map(d=>d.ano).filter(Boolean);
+  const minY = Math.min(...anos), maxY = Math.max(...anos);
+  document.getElementById('yearRangeLabel').textContent = minY+'–'+maxY;
+  const counts = {};
+  for(let y=minY;y<=maxY;y++) counts[y]=0;
+  anos.forEach(y=>counts[y]++);
+  const max = Math.max(...Object.values(counts));
+  const el = document.getElementById('chartAno');
+  el.innerHTML = Object.entries(counts).map(([y,v])=>`
+    <div class="year-bar-wrap">
+      <div class="year-bar" style="height:${v?Math.max(v/max*100,4):2}%" title="${y}: ${v}"></div>
+      <div class="year-bar-label">${y}</div>
+    </div>`).join('');
+}
+
+function populateFilterOptions(){
+  const cats = [...new Set(DATA.map(d=>d.categoria))];
+  const tipos = [...new Set(DATA.map(d=>d.tipo))].sort();
+  const catSel = document.getElementById('filterCategoria');
+  cats.forEach(c=>{
+    const o = document.createElement('option'); o.value=c; o.textContent=c; catSel.appendChild(o);
+  });
+  const tipoSel = document.getElementById('filterTipo');
+  tipos.forEach(t=>{
+    const o = document.createElement('option'); o.value=t; o.textContent=t; tipoSel.appendChild(o);
+  });
+}
+
+let openId = null;
+
+function applyFilters(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const cat = document.getElementById('filterCategoria').value;
+  const tipo = document.getElementById('filterTipo').value;
+  const onlyUnnoted = document.getElementById('filterUnnoted').checked;
+
+  let results = DATA.filter(d=>{
+    if(cat && d.categoria!==cat) return false;
+    if(tipo && d.tipo!==tipo) return false;
+    if(onlyUnnoted && hasNote(d.id)) return false;
+    if(q){
+      const hay = (d.titulo+' '+d.autor).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('resultCount').textContent = results.length + ' de ' + DATA.length;
+  renderList(results);
+}
+
+function stampHtml(categoria){
+  const isSim = categoria === 'Com certeza SIM';
+  return `<span class="stamp ${isSim?'sim':'talvez'}"><span class="dot"></span>${isSim?'SIM':'TALVEZ'}</span>`;
+}
+
+function renderList(results){
+  const list = document.getElementById('list');
+  if(results.length===0){
+    list.innerHTML = '<div class="empty">nenhum registro corresponde aos filtros</div>';
+    return;
+  }
+  list.innerHTML = '';
+  results.forEach(d=>{
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.dataset.id = d.id;
+    row.innerHTML = `
+      <div class="id">#${String(d.id).padStart(2,'0')}</div>
+      <div class="main">
+        <div class="titulo">${escapeHtml(d.titulo)} ${hasNote(d.id)?'<span class="noted-flag">✓</span>':''}</div>
+        <div class="autor">${escapeHtml(d.autor||'—')}</div>
+      </div>
+      <div class="ano">${d.ano||'—'}</div>
+      <div class="tipo">${escapeHtml(d.tipo||'—')}</div>
+      ${stampHtml(d.categoria)}
+    `;
+    row.addEventListener('click', ()=>toggleDetail(d.id));
+    list.appendChild(row);
+
+    if(openId === d.id){
+      list.appendChild(buildDetail(d));
+    }
+  });
+}
+
+function buildDetail(d){
+  const wrap = document.createElement('div');
+  wrap.className = 'row detail open';
+  const n = notesCache[noteKey(d.id)] || {q1:'',q2:'',q3:'',q4:''};
+  wrap.innerHTML = `
+    <div class="abstract">${escapeHtml(d.abstract || 'Sem abstract disponível.')}</div>
+    ${d.link ? `<a class="link" href="${d.link}" target="_blank" rel="noopener">${d.link}</a>` : ''}
+    <div class="qa-grid">
+      <div class="qa-field">
+        <label>1. Aborda plataforma/iniciativa de visualização?</label>
+        <textarea data-field="q1" placeholder="Sim / não / parcial — e como.">${escapeHtml(n.q1)}</textarea>
+      </div>
+      <div class="qa-field">
+        <label>2. Contribuição ou lacuna que preenche</label>
+        <textarea data-field="q2" placeholder="Qual é a principal contribuição ou lacuna...">${escapeHtml(n.q2)}</textarea>
+      </div>
+      <div class="qa-field">
+        <label>3. Como pode ser útil para o nosso trabalho</label>
+        <textarea data-field="q3" placeholder="Aplicação prática para o projeto...">${escapeHtml(n.q3)}</textarea>
+      </div>
+      <div class="qa-field">
+        <label>4. Observações gerais</label>
+        <textarea data-field="q4" placeholder="Notas livres...">${escapeHtml(n.q4)}</textarea>
+      </div>
+    </div>
+    <div class="save-status" data-status>salvo ✓</div>
+  `;
+  wrap.querySelectorAll('textarea').forEach(ta=>{
+    ta.addEventListener('click', e=>e.stopPropagation());
+    let t;
+    ta.addEventListener('input', ()=>{
+      clearTimeout(t);
+      t = setTimeout(()=>saveNote(d.id, wrap), 500);
+    });
+    ta.addEventListener('blur', ()=>saveNote(d.id, wrap));
+  });
+  wrap.addEventListener('click', e=>e.stopPropagation());
+  return wrap;
+}
+
+async function saveNote(id, wrap){
+  const note = {};
+  wrap.querySelectorAll('textarea').forEach(ta=>{ note[ta.dataset.field] = ta.value; });
+  notesCache[noteKey(id)] = note;
+  try{
+    await window.storage.set(noteKey(id), JSON.stringify(note), true);
+    const status = wrap.querySelector('[data-status]');
+    status.classList.add('show');
+    setTimeout(()=>status.classList.remove('show'), 1400);
+    renderLedgerStrip();
+  }catch(e){ console.error('save failed', e); }
+}
+
+function toggleDetail(id){
+  openId = (openId === id) ? null : id;
+  applyFilters();
+}
+
+async function exportNotes(){
+  const rows = DATA.map(d=>{
+    const n = notesCache[noteKey(d.id)] || {};
+    return {
+      id: d.id, titulo: d.titulo, autor: d.autor,
+      q1_plataforma: n.q1||'', q2_contribuicao: n.q2||'', q3_utilidade: n.q3||'', q4_observacoes: n.q4||''
+    };
+  });
+  const blob = new Blob([JSON.stringify(rows, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'anotacoes_corpus.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function init(){
+  await loadAllNotes();
+  renderLedgerStrip();
+  renderChartCategoria();
+  renderChartTipo();
+  renderChartAno();
+  populateFilterOptions();
+  applyFilters();
+
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+  document.getElementById('filterCategoria').addEventListener('change', applyFilters);
+  document.getElementById('filterTipo').addEventListener('change', applyFilters);
+  document.getElementById('filterUnnoted').addEventListener('change', applyFilters);
+  document.getElementById('exportBtn').addEventListener('click', exportNotes);
+}
+
+init();
+</script>
+</body>
+</html>
